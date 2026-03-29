@@ -1,0 +1,40 @@
+services:
+  # Web Service for the API
+  - type: web
+    name: hadith-search-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node src/index.js
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: COHERE_API_KEY
+        sync: false  # Set this in Render dashboard
+      - key: CHROMA_HOST
+        value: 0.0.0.0
+      - key: CHROMA_PORT
+        value: 8000
+
+  # Static Site for the Client
+  - type: static
+    name: hadith-search-client
+    plan: free
+    buildCommand: npm install && npm run build
+    publishPath: ./dist
+    rootDir: client
+    envVars:
+      - key: VITE_API_URL
+        value: https://hadith-search-api.onrender.com/api
+
+  # ChromaDB as a separate service (using Docker)
+  - type: web
+    name: hadith-search-chroma
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.chroma
+    envVars:
+      - key: ALLOW_RESET
+        value: true
+      - key: CHROMA_SERVER_CORS_ALLOW_ORIGINS
+        value: "*"

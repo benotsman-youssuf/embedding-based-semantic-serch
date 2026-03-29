@@ -1,19 +1,53 @@
-version: "3.8"
 services:
-  api:
-    build: .
+  # ChromaDB Vector Database
+  chroma:
+    image: chromadb/chroma:0.4.22
     ports:
-      - "3002:3002"
+      - "8000:8000"
+    volumes:
+      - ./chroma-data:/data
+    environment:
+      - ALLOW_RESET=true
+      - CHROMA_SERVER_CORS_ALLOW_ORIGINS=*
+    networks:
+      - app-network
+
+  # API Server
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
     depends_on:
       - chroma
     env_file:
       - .env
-  chroma:
-    image: chromadb/chroma
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./chroma-data:/chroma/chroma-data
     environment:
-      - ALLOW_RESET=true
-      - CHROMA_SERVER_CORS_ALLOW_ORIGINS=*
+      - PORT=3000
+      - CHROMA_HOST=chroma
+      - CHROMA_PORT=8000
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Client (React Frontend)
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
