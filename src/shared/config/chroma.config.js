@@ -5,11 +5,27 @@ import dotenv from "dotenv";
 dotenv.config();
 
 // Chroma DB Client - configurable for different environments
-export const client = new ChromaClient({
-  host: process.env.CHROMA_HOST || 'chroma',
-  port: process.env.CHROMA_PORT || '8000',
-  ssl: process.env.CHROMA_SSL === 'true' || false
-});
+// For Render deployment, use the CHROMA_URL if available (external Chroma Cloud)
+// Otherwise use CHROMA_HOST/CHROMA_PORT for local/docker compose
+
+const chromaUrl = process.env.CHROMA_URL;
+let clientConfig;
+
+if (chromaUrl) {
+  // Using Chroma Cloud or external hosted Chroma
+  clientConfig = {
+    path: chromaUrl,
+  };
+} else {
+  // Using local/docker chroma
+  clientConfig = {
+    host: process.env.CHROMA_HOST || 'localhost',
+    port: process.env.CHROMA_PORT || '8000',
+    ssl: process.env.CHROMA_SSL === 'true' || false
+  };
+}
+
+export const client = new ChromaClient(clientConfig);
 
 // Cohere embedder
 export const embedder = new CohereEmbeddingFunction({

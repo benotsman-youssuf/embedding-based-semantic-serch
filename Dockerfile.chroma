@@ -1,0 +1,7 @@
+# ChromaDB Dockerfile for Render
+FROM chromadb/chroma:0.4.22
+
+ENV ALLOW_RESET=true
+ENV CHROMA_SERVER_CORS_ALLOW_ORIGINS=*
+
+EXPOSE 8000

@@ -24,7 +24,7 @@ export const EmbedToDb = async () => {
             })),
           });
           console.log(`✅ Successfully embedded batch ${batch}`);
-          await sleep(8000);
+          await sleep(15000);
         } catch (chunkError) {
           console.error('❌ Error adding chunk to collection:', chunkError);
           throw chunkError; // Re-throw to stop processing if chunk fails
